@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayam Bertelur, Terbang & Menetas</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* Align to bottom for ground */
+            min-height: 100vh;
+            background-color: #87CEEB; /* Langit Biru */
+            overflow: hidden;
+            margin: 0;
+            position: relative;
+        }
+
+        .ground {
+            width: 100%;
+            height: 15vh; /* Tinggi tanah */
+            background-color: #8B4513; /* Cokelat Tanah */
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .chicken-container {
+            position: absolute;
+            bottom: 15vh; /* Posisi awal ayam di atas tanah */
+            width: 200px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            transition: bottom 3s ease-in-out; /* Transisi untuk terbang */
+            z-index: 1;
+        }
+
+        .chicken {
+            width: 150px;
+            height: 150px;
+            background-color: #FFD700; /* Kuning */
+            border-radius: 50% 50% 30% 30%; /* Bentuk badan ayam */
+            position: relative;
+            transform-origin: bottom center;
+            transform: translateY(0); /* Default state */
+        }
+
+        .head {
+            width: 60px;
+            height: 60px;
+            background-color: #FFD700;
+            border-radius: 50%;
+            position: absolute;
+            top: -20px;
+            right: 10px;
+            z-index: 1;
+        }
+
+        .beak {
+            width: 20px;
+            height: 10px;
+            background-color: #FFA500; /* Orange */
+            position: absolute;
+            top: 25px;
+            right: 0px;
+            border-radius: 0 100% 0 0;
+            transform: rotate(15deg);
+        }
+
+        .eye {
+            width: 8px;
+            height: 8px;
+            background-color: black;
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            right: 35px;
+        }
+
+        .comb {
+            width: 25px;
+            height: 20px;
+            background-color: #FF4500; /* Merah */
+            border-radius: 50% 50% 0 0;
+            position: absolute;
+            top: -15px;
+            right: 25px;
+            transform: rotate(-10deg);
+        }
+
+        .wing {
+            width: 70px;
+            height: 40px;
+            background-color: #FFD700;
+            border-radius: 50%;
+            position: absolute;
+            top: 40px;
+            left: 10px;
+            transform-origin: center center;
+        }
+
+        .wing.left {
+            left: -10px;
+            top: 60px;
+            transform: rotate(-20deg);
+        }
+
+        .wing.right {
+            right: -10px;
+            left: auto;
+            top: 60px;
+            transform: rotate(20deg);
+        }
+
+        .legs {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+        }
+
+        .leg {
+            width: 8px;
+            height: 30px;
+            background-color: #FFA500;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .feet {
+            width: 20px;
+            height: 5px;
+            background-color: #FFA500;
+            position: absolute;
+            bottom: 0;
+            left: -6px;
+            border-radius: 0 0 5px 5px;
+        }
+
+        .egg {
+            width: 25px;
+            height: 35px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 15vh; /* Jatuh ke tanah */
+            opacity: 0;
+            transform: translateY(0);
+            z-index: 0; /* Telur di bawah ayam */
+        }
+
+        /* --- Chicken Chick --- */
+        .chick {
+            width: 80px; /* Ukuran ayam kecil */
+            height: 80px;
+            background-color: #FFD700;
+            border-radius: 50% 50% 30% 30%;
+            position: absolute;
+            bottom: 15vh; /* Posisi di tanah */
+            left: 50%;
+            transform: translateX(-50%) scale(0); /* Mulai kecil (skala 0) */
+            opacity: 0;
+            z-index: 0;
+            display: none; /* Sembunyikan awal */
+        }
+
+        .chick .head, .chick .beak, .chick .eye {
+            transform: scale(0.6); /* Kecilkan proporsi kepala dll untuk anak ayam */
+            position: absolute;
+        }
+        .chick .head { top: -10px; right: 5px; }
+        .chick .eye { top: 10px; right: 20px; }
+        .chick .beak { top: 15px; right: 0; width: 15px; height: 8px; }
+
+        .chick .legs { bottom: -10px; gap: 8px; }
+        .chick .leg { width: 5px; height: 15px; }
+        .chick .feet { width: 10px; height: 3px; left: -3px; }
+
+        /* --- Animasi --- */
+        @keyframes layEggAnim {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+            100% { transform: translateY(0); }
+        }
+
+        @keyframes dropEggAnim {
+            0% { opacity: 1; transform: translateY(-50px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes flapWings {
+            0%, 100% { transform: rotateY(0deg) rotate(0deg); }
+            50% { transform: rotateY(180deg) rotate(20deg); }
+        }
+
+        @keyframes hatch {
+            0% { opacity: 1; transform: translateX(-50%) scale(0); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1); }
+        }
+
+        /* Kelas untuk memicu animasi */
+        .chicken-container.fly-up {
+            bottom: 100%; /* Ayam bergerak ke atas hingga keluar dari layar */
+        }
+
+        .flying .wing {
+            animation: flapWings 0.3s infinite alternate; /* Kepakan sayap */
+        }
+    </style>
+</head>
+<body>
+    <div class="ground"></div>
+
+    <div class="chicken-container" id="chickenContainer">
+        <div class="chicken" id="chicken">
+            <div class="head">
+                <div class="eye"></div>
+                <div class="beak"></div>
+                <div class="comb"></div>
+            </div>
+            <div class="wing left"></div>
+            <div class="wing right"></div>
+            <div class="legs">
+                <div class="leg"><div class="feet"></div></div>
+                <div class="leg"><div class="feet"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="egg" id="egg"></div>
+
+    <div class="chick" id="chick">
+        <div class="head">
+            <div class="eye"></div>
+            <div class="beak"></div>
+        </div>
+        <div class="legs">
+            <div class="leg"><div class="feet"></div></div>
+            <div class="leg"><div class="feet"></div></div>
+        </div>
+    </div>
+
+    <script>
+        const chicken = document.getElementById('chicken');
+        const egg = document.getElementById('egg');
+        const chickenContainer = document.getElementById('chickenContainer');
+        const chick = document.getElementById('chick');
+
+        // Fungsi untuk bertelur
+        function layEgg() {
+            chicken.style.animation = 'layEggAnim 1s ease-in-out forwards'; // Animasi goyang
+            setTimeout(() => {
+                egg.style.animation = 'dropEggAnim 0.5s ease-out forwards'; // Telur jatuh
+                egg.style.bottom = '15vh'; // Pastikan telur berhenti di atas tanah
+                chicken.style.animation = 'none'; // Hentikan animasi bertelur pada ayam
+            }, 1000);
+        }
+
+        // Fungsi untuk terbang
+        function flyChicken() {
+            chickenContainer.classList.add('flying'); // Aktifkan kepakan sayap
+            chickenContainer.classList.add('fly-up'); // Aktifkan gerakan terbang ke atas
+        }
+
+        // Fungsi untuk menetas
+        function hatchEgg() {
+            egg.style.opacity = '0'; // Sembunyikan telur
+            chick.style.display = 'block'; // Tampilkan anak ayam
+            chick.style.animation = 'hatch 0.8s ease-out forwards'; // Animasi menetas
+        }
+
+        // --- Alur Animasi ---
+        // 1. Ayam bertelur
+        setTimeout(layEgg, 1000);
+
+        // 2. Ayam terbang setelah selesai bertelur
+        setTimeout(flyChicken, 3000); // 1s (telur) + 2s (jeda) = 3s
+
+        // 3. Telur menetas setelah ayam terbang beberapa saat
+        setTimeout(hatchEgg, 6000); // 3s (terbang dimulai) + 3s (jeda) = 6s
+    </script>
+</body>
+</html>
